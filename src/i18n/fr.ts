@@ -75,4 +75,5 @@ export const fr = {
     },
     reviews: 'Avis',
   },
+  chat: { title: 'Messages', placeholder: 'Écrire un message…' },
 };

@@ -1,11 +1,13 @@
-import { View, Text, ScrollView } from 'react-native';
+import { useState } from 'react';
+import { View, Text, ScrollView, KeyboardAvoidingView, Platform } from 'react-native';
 import { useLocalSearchParams } from 'expo-router';
-import { Screen, Card, Button, EmptyState } from '../../../src/components/ui';
+import { Screen, Card, Button, EmptyState, TextField } from '../../../src/components/ui';
 import { colors, spacing } from '../../../src/theme';
 import { t } from '../../../src/i18n';
 import { useDB } from '../../../src/store/db';
 import { useCurrentUser } from '../../../src/repo/users';
 import { setBookingStatus } from '../../../src/repo/bookings';
+import { sendMessage } from '../../../src/repo/messages';
 
 export default function BookingDetail() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -13,6 +15,8 @@ export default function BookingDetail() {
   const booking = useDB((s) => s.bookings.find((b) => b.id === id));
   const listing = useDB((s) => s.listings.find((l) => l.id === booking?.listingId));
   const pets = useDB((s) => s.pets.filter((p) => booking?.petIds.includes(p.id)));
+  const messages = useDB((s) => s.messages.filter((m) => m.bookingId === id));
+  const [draft, setDraft] = useState('');
 
   if (!booking || !listing) return <Screen><EmptyState title={t('booking.empty')} /></Screen>;
   const isGuardian = user?.id === listing.userId;
@@ -20,28 +24,50 @@ export default function BookingDetail() {
 
   return (
     <Screen>
-      <ScrollView contentContainerStyle={{ padding: spacing.md }}>
-        <Text style={{ color: colors.text, fontSize: 20, fontWeight: '700' }}>{listing.title}</Text>
-        <Text style={{ color: colors.textDim, marginVertical: spacing.sm }}>
-          {booking.startDate} → {booking.endDate} · {pets.map((p) => p.name).join(', ')}
-        </Text>
-        <Card><Text style={{ color: colors.accent }}>{t(`booking.status.${booking.status}`)}</Text></Card>
+      <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+        <ScrollView contentContainerStyle={{ padding: spacing.md }}>
+          <Text style={{ color: colors.text, fontSize: 20, fontWeight: '700' }}>{listing.title}</Text>
+          <Text style={{ color: colors.textDim, marginVertical: spacing.sm }}>
+            {booking.startDate} → {booking.endDate} · {pets.map((p) => p.name).join(', ')}
+          </Text>
+          <Card><Text style={{ color: colors.accent }}>{t(`booking.status.${booking.status}`)}</Text></Card>
 
-        <View style={{ gap: spacing.sm, marginTop: spacing.sm }}>
-          {isGuardian && booking.status === 'requested' && (
-            <>
-              <Button title={t('booking.accept')} onPress={() => setBookingStatus(booking.id, 'accepted')} />
-              <Button title={t('booking.decline')} variant="danger" onPress={() => setBookingStatus(booking.id, 'declined')} />
-            </>
+          <View style={{ gap: spacing.sm, marginTop: spacing.sm }}>
+            {isGuardian && booking.status === 'requested' && (
+              <>
+                <Button title={t('booking.accept')} onPress={() => setBookingStatus(booking.id, 'accepted')} />
+                <Button title={t('booking.decline')} variant="danger" onPress={() => setBookingStatus(booking.id, 'declined')} />
+              </>
+            )}
+            {isGuardian && booking.status === 'accepted' && (
+              <Button title={t('booking.complete')} onPress={() => setBookingStatus(booking.id, 'completed')} />
+            )}
+            {isOwner && (booking.status === 'requested' || booking.status === 'accepted') && (
+              <Button title={t('booking.cancel')} variant="danger" onPress={() => setBookingStatus(booking.id, 'cancelled')} />
+            )}
+          </View>
+
+          <Text style={{ color: colors.text, fontSize: 16, fontWeight: '700', marginTop: spacing.lg, marginBottom: spacing.sm }}>{t('chat.title')}</Text>
+          {messages.map((m) => {
+            const mine = m.senderId === user?.id;
+            return (
+              <View key={m.id} style={{
+                alignSelf: mine ? 'flex-end' : 'flex-start', maxWidth: '80%',
+                backgroundColor: mine ? colors.accentDim : colors.surfaceHigh,
+                borderRadius: 12, padding: spacing.sm, marginBottom: spacing.xs,
+              }}>
+                <Text style={{ color: colors.text }}>{m.text}</Text>
+              </View>
+            );
+          })}
+          {(isOwner || isGuardian) && user && (
+            <View style={{ flexDirection: 'row', gap: spacing.sm, marginTop: spacing.sm }}>
+              <TextField value={draft} onChangeText={setDraft} placeholder={t('chat.placeholder')} style={{ flex: 1 }} />
+              <Button title={t('common.send')} disabled={!draft.trim()} onPress={() => { sendMessage(booking.id, user.id, draft); setDraft(''); }} />
+            </View>
           )}
-          {isGuardian && booking.status === 'accepted' && (
-            <Button title={t('booking.complete')} onPress={() => setBookingStatus(booking.id, 'completed')} />
-          )}
-          {isOwner && (booking.status === 'requested' || booking.status === 'accepted') && (
-            <Button title={t('booking.cancel')} variant="danger" onPress={() => setBookingStatus(booking.id, 'cancelled')} />
-          )}
-        </View>
-      </ScrollView>
+        </ScrollView>
+      </KeyboardAvoidingView>
     </Screen>
   );
 }
