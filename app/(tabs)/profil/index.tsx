@@ -4,9 +4,12 @@ import { Screen, Card, Button, EmptyState, Avatar } from '../../../src/component
 import { colors, spacing } from '../../../src/theme';
 import { t } from '../../../src/i18n';
 import { useCurrentUser, roleLabel } from '../../../src/repo/users';
+import { useDB } from '../../../src/store/db';
 
 export default function ProfilHome() {
   const user = useCurrentUser();
+  const myAdoptions = useDB((s) => s.adoptions.filter((a) => a.posterId === user?.id));
+  const handledStrays = useDB((s) => s.strays.filter((x) => x.status === 'taken_care_of'));
   if (!user) {
     return (
       <Screen>
@@ -40,6 +43,12 @@ export default function ProfilHome() {
           <Link href="/profil/listing" asChild>
             <Button title={t('profil.myListing')} variant="ghost" onPress={() => {}} />
           </Link>
+        )}
+        {user.role === 'shelter' && (
+          <Card>
+            <Text style={{ color: colors.text, fontWeight: '600', marginBottom: spacing.xs }}>{t('shelter.myPosts')}</Text>
+            <Text style={{ color: colors.textDim }}>{myAdoptions.length} {t('shelter.postsCount')} · {handledStrays.length} {t('shelter.straysHandled')}</Text>
+          </Card>
         )}
       </View>
     </Screen>

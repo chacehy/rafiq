@@ -103,4 +103,9 @@ export const fr = {
     emptyStraysSub: 'Les animaux signalés apparaîtront ici',
     postedBy: 'Publié par',
   },
+  shelter: {
+    myPosts: 'Mes annonces d’adoption',
+    postsCount: 'annonces publiées',
+    straysHandled: 'animaux pris en charge',
+  },
 };
