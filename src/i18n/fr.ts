@@ -14,4 +14,16 @@ export const fr = {
     goToProfile: 'Aller au profil',
   },
   species: { chat: 'Chat', chien: 'Chien', oiseau: 'Oiseau', autre: 'Autre' },
+  roles: { owner: 'Propriétaire', guardian: 'Gardien', shelter: 'Refuge' },
+  profil: {
+    title: 'Profil',
+    noAccount: 'Aucun compte pour le moment',
+    createFirst: 'Créez votre premier compte pour commencer',
+    accounts: 'Comptes',
+    switchAccount: 'Changer de compte',
+    createAccount: 'Créer un compte',
+    name: 'Nom', city: 'Ville', bio: 'Bio (optionnel)', role: 'Rôle',
+    myPets: 'Mes animaux', myListing: 'Mon annonce de garde',
+    current: 'Actif',
+  },
 };
