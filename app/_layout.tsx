@@ -1,8 +1,19 @@
+import { useEffect, useState } from 'react';
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { colors } from '../src/theme';
+import { useDB } from '../src/store/db';
+import { seedIfNeeded } from '../src/seed/seed';
 
 export default function RootLayout() {
+  const [ready, setReady] = useState(useDB.persist.hasHydrated());
+  useEffect(() => {
+    const unsub = useDB.persist.onFinishHydration(() => setReady(true));
+    return unsub;
+  }, []);
+  useEffect(() => { if (ready) seedIfNeeded(); }, [ready]);
+  if (!ready) return null;
+
   return (
     <>
       <StatusBar style="light" />

@@ -5,6 +5,7 @@ import { colors, spacing } from '../../../src/theme';
 import { t } from '../../../src/i18n';
 import { useCurrentUser, roleLabel } from '../../../src/repo/users';
 import { useDB } from '../../../src/store/db';
+import { resetAndReseed } from '../../../src/seed/seed';
 
 export default function ProfilHome() {
   const user = useCurrentUser();
@@ -50,6 +51,7 @@ export default function ProfilHome() {
             <Text style={{ color: colors.textDim }}>{myAdoptions.length} {t('shelter.postsCount')} · {handledStrays.length} {t('shelter.straysHandled')}</Text>
           </Card>
         )}
+        {__DEV__ && <Button title={t('dev.reset')} variant="danger" onPress={() => resetAndReseed()} />}
       </View>
     </Screen>
   );

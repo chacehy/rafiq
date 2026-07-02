@@ -108,4 +108,5 @@ export const fr = {
     postsCount: 'annonces publiées',
     straysHandled: 'animaux pris en charge',
   },
+  dev: { reset: 'Réinitialiser les données de démo' },
 };
