@@ -90,4 +90,17 @@ export const fr = {
     conditions: { injured: 'Blessé', hungry: 'Affamé', sick: 'Malade', ok: 'En bonne santé' },
     open: 'Ouvert', takenCareOf: 'Pris en charge', markTaken: 'Marquer pris en charge',
   },
+  adoption: {
+    title: 'Adoption',
+    tabAdoptions: 'À adopter', tabStrays: 'Signalements',
+    post: 'Publier une annonce',
+    petName: 'Nom de l’animal', story: 'Son histoire', age: 'Âge (années)',
+    photo: 'Photo', choosePhoto: 'Choisir une photo',
+    adopted: 'Adopté', available: 'Disponible', markAdopted: 'Marquer comme adopté',
+    emptyAdoptions: 'Aucune annonce pour le moment',
+    emptyAdoptionsSub: 'Les animaux à adopter apparaîtront ici',
+    emptyStrays: 'Aucun signalement',
+    emptyStraysSub: 'Les animaux signalés apparaîtront ici',
+    postedBy: 'Publié par',
+  },
 };
