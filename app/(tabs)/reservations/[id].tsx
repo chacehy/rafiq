@@ -1,6 +1,7 @@
 import { useState } from 'react';
-import { View, Text, ScrollView, KeyboardAvoidingView, Platform } from 'react-native';
+import { View, Text, ScrollView, KeyboardAvoidingView, Platform, Pressable, Alert } from 'react-native';
 import { useLocalSearchParams } from 'expo-router';
+import { Ionicons } from '@expo/vector-icons';
 import { Screen, Card, Button, EmptyState, TextField } from '../../../src/components/ui';
 import { colors, spacing } from '../../../src/theme';
 import { t } from '../../../src/i18n';
@@ -8,6 +9,7 @@ import { useDB } from '../../../src/store/db';
 import { useCurrentUser } from '../../../src/repo/users';
 import { setBookingStatus } from '../../../src/repo/bookings';
 import { sendMessage } from '../../../src/repo/messages';
+import { addReview } from '../../../src/repo/reviews';
 
 export default function BookingDetail() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -16,7 +18,10 @@ export default function BookingDetail() {
   const listing = useDB((s) => s.listings.find((l) => l.id === booking?.listingId));
   const pets = useDB((s) => s.pets.filter((p) => booking?.petIds.includes(p.id)));
   const messages = useDB((s) => s.messages.filter((m) => m.bookingId === id));
+  const alreadyReviewed = useDB((s) => s.reviews.some((r) => r.bookingId === id && r.authorId === user?.id));
   const [draft, setDraft] = useState('');
+  const [rating, setRating] = useState(0);
+  const [reviewText, setReviewText] = useState('');
 
   if (!booking || !listing) return <Screen><EmptyState title={t('booking.empty')} /></Screen>;
   const isGuardian = user?.id === listing.userId;
@@ -46,6 +51,32 @@ export default function BookingDetail() {
               <Button title={t('booking.cancel')} variant="danger" onPress={() => setBookingStatus(booking.id, 'cancelled')} />
             )}
           </View>
+
+          {isOwner && booking.status === 'completed' && !alreadyReviewed && (
+            <Card style={{ marginTop: spacing.md }}>
+              <Text style={{ color: colors.text, fontWeight: '700', marginBottom: spacing.sm }}>{t('review.title')}</Text>
+              <View style={{ flexDirection: 'row', marginBottom: spacing.sm }}>
+                {[1, 2, 3, 4, 5].map((n) => (
+                  <Pressable key={n} onPress={() => setRating(n)}>
+                    <Ionicons
+                      name={n <= rating ? 'star' : 'star-outline'}
+                      size={28}
+                      color={colors.accent}
+                      style={{ marginRight: 4 }}
+                    />
+                  </Pressable>
+                ))}
+              </View>
+              <TextField value={reviewText} onChangeText={setReviewText} placeholder={t('review.text')} multiline style={{ marginBottom: spacing.sm }} />
+              <Button
+                title={t('review.submit')} disabled={rating === 0 || !reviewText.trim()}
+                onPress={() => {
+                  addReview({ bookingId: booking.id, authorId: user!.id, rating, text: reviewText.trim() });
+                  Alert.alert(t('review.thanks'));
+                }}
+              />
+            </Card>
+          )}
 
           <Text style={{ color: colors.text, fontSize: 16, fontWeight: '700', marginTop: spacing.lg, marginBottom: spacing.sm }}>{t('chat.title')}</Text>
           {messages.map((m) => {
