@@ -31,6 +31,11 @@ export default function ProfilHome() {
         <Link href="/profil/accounts" asChild>
           <Button title={t('profil.switchAccount')} variant="ghost" onPress={() => {}} />
         </Link>
+        {user.role !== 'shelter' && (
+          <Link href="/profil/pets" asChild>
+            <Button title={t('profil.myPets')} variant="ghost" onPress={() => {}} />
+          </Link>
+        )}
       </View>
     </Screen>
   );

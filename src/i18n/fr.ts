@@ -26,4 +26,13 @@ export const fr = {
     myPets: 'Mes animaux', myListing: 'Mon annonce de garde',
     current: 'Actif',
   },
+  pets: {
+    title: 'Mes animaux',
+    empty: 'Aucun animal enregistré',
+    emptySub: 'Ajoutez votre premier compagnon',
+    addPet: 'Ajouter un animal',
+    name: 'Nom', species: 'Espèce', breed: 'Race (optionnel)',
+    age: 'Âge (années)', notes: 'Notes', photo: 'Photo', choosePhoto: 'Choisir une photo',
+    years: 'ans',
+  },
 };
