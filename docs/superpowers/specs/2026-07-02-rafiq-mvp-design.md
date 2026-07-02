@@ -28,6 +28,8 @@ A working, usable mobile app where:
 ## 3. Visual direction
 
 - **Dark-only, OLED black.** Pure `#000000` app background. Surfaces are dimmed near-blacks (e.g. `#0A0A0A`–`#121212`), never gray cards floating on gray. Muted, low-luminance accent palette; high-contrast text where it matters, dimmed elsewhere. No light mode.
+- **Warm minimalism.** Flat fields — no gradients, no drop shadows (they don't read on true black); separation comes from 1px hairline borders. Cards are generously rounded (18–20px radius, never ~8px — sharp corners read cold). Pet photography carries the warmth; the chrome around it recedes.
+- **Icons:** rounded-stroke outline style at one consistent weight (Ionicons `-outline` set), including star ratings. Never emoji or text glyphs as icons.
 - If a map view is added in any later slice, it uses dark tiles/styling to match.
 - Tone: warm and local, not imported. French microcopy written for Algeria, not translated boilerplate.
 
