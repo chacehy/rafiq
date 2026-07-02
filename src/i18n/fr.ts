@@ -35,4 +35,17 @@ export const fr = {
     age: 'Âge (années)', notes: 'Notes', photo: 'Photo', choosePhoto: 'Choisir une photo',
     years: 'ans',
   },
+  listing: {
+    title: 'Mon annonce de garde',
+    listingTitle: 'Titre', description: 'Description',
+    acceptedSpecies: 'Animaux acceptés', price: 'Prix par nuit (DA)',
+    amenities: 'Commodités', availability: 'Disponibilités',
+    addRange: 'Ajouter une période', from: 'Du (AAAA-MM-JJ)', to: 'Au (AAAA-MM-JJ)',
+    photo: 'Photo', choosePhoto: 'Choisir une photo',
+    amenity: {
+      foodProvided: 'Nourriture fournie', fencedYard: 'Jardin clôturé',
+      otherAnimals: "D'autres animaux présents", hasKids: 'Enfants à la maison',
+      medsExperience: 'Expérience médicaments',
+    },
+  },
 };

@@ -36,6 +36,11 @@ export default function ProfilHome() {
             <Button title={t('profil.myPets')} variant="ghost" onPress={() => {}} />
           </Link>
         )}
+        {user.role === 'guardian' && (
+          <Link href="/profil/listing" asChild>
+            <Button title={t('profil.myListing')} variant="ghost" onPress={() => {}} />
+          </Link>
+        )}
       </View>
     </Screen>
   );
