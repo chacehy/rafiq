@@ -1,10 +1,74 @@
-import { Screen, EmptyState } from '../../../src/components/ui';
+import { useState } from 'react';
+import { View, Text, FlatList, Image, Pressable } from 'react-native';
+import { useRouter } from 'expo-router';
+import { Screen, Card, TextField, Chip, EmptyState, Stars } from '../../../src/components/ui';
+import { colors, spacing, radius } from '../../../src/theme';
 import { t } from '../../../src/i18n';
+import { useDB } from '../../../src/store/db';
+import { filterListings } from '../../../src/repo/listings';
+import { ALL_SPECIES, type Species } from '../../../src/types';
 
-export default function Placeholder() {
+export default function Explorer() {
+  const router = useRouter();
+  const [species, setSpecies] = useState<Species | undefined>();
+  const [city, setCity] = useState('');
+  const [from, setFrom] = useState('');
+  const [to, setTo] = useState('');
+  // subscribe so the list re-renders when listings/bookings change
+  useDB((s) => s.listings.length + s.bookings.length);
+  const users = useDB((s) => s.users);
+  const reviews = useDB((s) => s.reviews);
+
+  const datesOk = /^\d{4}-\d{2}-\d{2}$/.test(from) && /^\d{4}-\d{2}-\d{2}$/.test(to) && from < to;
+  const results = filterListings({
+    species, city: city || undefined,
+    start: datesOk ? from : undefined, end: datesOk ? to : undefined,
+  });
+
   return (
     <Screen>
-      <EmptyState title={t('tabs.explorer')} subtitle={t('common.comingSoon')} />
+      <View style={{ padding: spacing.md, flex: 1 }}>
+        <Text style={{ color: colors.text, fontSize: 20, fontWeight: '700', marginBottom: spacing.md }}>{t('explorer.title')}</Text>
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap' }}>
+          <Chip label={t('explorer.all')} selected={!species} onPress={() => setSpecies(undefined)} />
+          {ALL_SPECIES.map((sp) => (
+            <Chip key={sp} label={t(`species.${sp}`)} selected={species === sp} onPress={() => setSpecies(species === sp ? undefined : sp)} />
+          ))}
+        </View>
+        <View style={{ flexDirection: 'row', gap: spacing.sm, marginVertical: spacing.sm }}>
+          <TextField value={city} onChangeText={setCity} placeholder={t('explorer.cityFilter')} style={{ flex: 1 }} />
+          <TextField value={from} onChangeText={setFrom} placeholder={t('explorer.from')} style={{ flex: 1 }} />
+          <TextField value={to} onChangeText={setTo} placeholder={t('explorer.to')} style={{ flex: 1 }} />
+        </View>
+        {results.length === 0 ? (
+          <EmptyState title={t('explorer.empty')} subtitle={t('explorer.emptySub')} />
+        ) : (
+          <FlatList
+            data={results}
+            keyExtractor={(l) => l.id}
+            renderItem={({ item }) => {
+              const guardian = users.find((u) => u.id === item.userId);
+              const rs = reviews.filter((r) => r.listingId === item.id);
+              const avg = rs.length ? rs.reduce((sum, r) => sum + r.rating, 0) / rs.length : null;
+              return (
+                <Pressable onPress={() => router.push(`/explorer/${item.id}`)}>
+                  <Card>
+                    {item.photoUri ? <Image source={{ uri: item.photoUri }} style={{ width: '100%', height: 140, borderRadius: radius.sm, marginBottom: spacing.sm }} /> : null}
+                    <Text style={{ color: colors.text, fontWeight: '700', fontSize: 16 }}>{item.title}</Text>
+                    <Text style={{ color: colors.textDim, fontSize: 13, marginVertical: 2 }}>
+                      {guardian?.name} · {item.city} · {item.acceptedSpecies.map((sp) => t(`species.${sp}`)).join(', ')}
+                    </Text>
+                    <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+                      <Text style={{ color: colors.accent, fontWeight: '700' }}>{item.pricePerNight} {t('common.perNight')}</Text>
+                      {avg != null && <Stars rating={avg} />}
+                    </View>
+                  </Card>
+                </Pressable>
+              );
+            }}
+          />
+        )}
+      </View>
     </Screen>
   );
 }

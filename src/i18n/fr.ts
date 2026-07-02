@@ -48,4 +48,11 @@ export const fr = {
       medsExperience: 'Expérience médicaments',
     },
   },
+  explorer: {
+    title: 'Trouver un gardien',
+    cityFilter: 'Ville…', from: 'Du (AAAA-MM-JJ)', to: 'Au (AAAA-MM-JJ)',
+    all: 'Tous',
+    empty: 'Aucun gardien ne correspond',
+    emptySub: 'Essayez d’élargir vos filtres',
+  },
 };
