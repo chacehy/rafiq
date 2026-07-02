@@ -80,4 +80,14 @@ export const fr = {
     title: 'Laisser un avis', rating: 'Note', text: 'Votre avis',
     submit: 'Publier', thanks: 'Merci pour votre avis !',
   },
+  stray: {
+    title: 'Signaler un animal',
+    subtitle: 'Une photo, un lieu — quelqu’un peut agir.',
+    photo: 'Photo', addPhoto: 'Prendre / choisir une photo',
+    location: 'Où l’avez-vous vu ?', locationPlaceholder: 'Quartier, rue, repère…',
+    condition: 'État de l’animal', description: 'Détails (optionnel)',
+    submit: 'Signaler', sent: 'Signalement envoyé. Merci pour cet animal.',
+    conditions: { injured: 'Blessé', hungry: 'Affamé', sick: 'Malade', ok: 'En bonne santé' },
+    open: 'Ouvert', takenCareOf: 'Pris en charge', markTaken: 'Marquer pris en charge',
+  },
 };
