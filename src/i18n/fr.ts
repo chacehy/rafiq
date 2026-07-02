@@ -55,4 +55,24 @@ export const fr = {
     empty: 'Aucun gardien ne correspond',
     emptySub: 'Essayez d’élargir vos filtres',
   },
+  booking: {
+    request: 'Demander une garde', selectPets: 'Quels animaux ?',
+    from: 'Du (AAAA-MM-JJ)', to: 'Au (AAAA-MM-JJ)',
+    nights: 'nuits', total: 'Total estimé',
+    sent: 'Demande envoyée !',
+    accept: 'Accepter', decline: 'Refuser', complete: 'Marquer terminée', cancel: 'Annuler',
+    asOwner: 'Mes demandes', asGuardian: 'Demandes reçues',
+    empty: 'Aucune réservation', emptySub: 'Vos gardes apparaîtront ici',
+    status: {
+      requested: 'En attente', accepted: 'Confirmée', declined: 'Refusée',
+      completed: 'Terminée', cancelled: 'Annulée',
+    },
+    errors: {
+      no_pets: 'Sélectionnez au moins un animal',
+      invalid_dates: 'Dates invalides',
+      outside_availability: 'Le gardien n’est pas disponible à ces dates',
+      overlaps_existing: 'Ces dates sont déjà réservées',
+    },
+    reviews: 'Avis',
+  },
 };
