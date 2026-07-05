@@ -29,11 +29,12 @@ test('happy path: request → accept → complete', () => {
 });
 
 test('validation errors', () => {
-  const { owner, pet, listing } = setup();
+  const { owner, guardian, pet, listing } = setup();
   const base = { ownerId: owner.id, listingId: listing.id, petIds: [pet.id] };
   expect(() => requestBooking({ ...base, petIds: [], startDate: '2026-07-10', endDate: '2026-07-15' })).toThrow('no_pets');
   expect(() => requestBooking({ ...base, startDate: '2026-07-15', endDate: '2026-07-10' })).toThrow('invalid_dates');
   expect(() => requestBooking({ ...base, startDate: '2026-09-01', endDate: '2026-09-05' })).toThrow('outside_availability');
+  expect(() => requestBooking({ ...base, ownerId: guardian.id, startDate: '2026-07-10', endDate: '2026-07-15' })).toThrow('own_listing');
 });
 
 test('accepted booking blocks overlapping requests; declined does not', () => {

@@ -4,6 +4,7 @@ import { useRouter } from 'expo-router';
 import { Screen, Card, Chip, Button, EmptyState } from '../../../src/components/ui';
 import { colors, spacing, radius } from '../../../src/theme';
 import { t } from '../../../src/i18n';
+import { useShallow } from 'zustand/react/shallow';
 import { useDB } from '../../../src/store/db';
 import { useCurrentUser } from '../../../src/repo/users';
 import { setStrayStatus } from '../../../src/repo/strays';
@@ -12,8 +13,9 @@ export default function AdoptionFeed() {
   const router = useRouter();
   const user = useCurrentUser();
   const [tab, setTab] = useState<'adoptions' | 'strays'>('adoptions');
-  const adoptions = useDB((s) => [...s.adoptions].reverse());
-  const strays = useDB((s) => [...s.strays].reverse());
+  // useShallow: allocating selectors must not return a fresh reference per snapshot (zustand v5)
+  const adoptions = useDB(useShallow((s) => [...s.adoptions].reverse()));
+  const strays = useDB(useShallow((s) => [...s.strays].reverse()));
   const users = useDB((s) => s.users);
   const canPost = user && (user.role === 'owner' || user.role === 'shelter');
 
@@ -59,7 +61,7 @@ export default function AdoptionFeed() {
               <Card style={item.status === 'taken_care_of' ? { opacity: 0.5 } : undefined}>
                 {item.photoUri ? <Image source={{ uri: item.photoUri }} style={{ width: '100%', height: 160, borderRadius: radius.sm, marginBottom: spacing.sm }} /> : null}
                 <Text style={{ color: colors.text, fontWeight: '600' }}>{item.locationText}</Text>
-                <Text style={{ color: colors.danger, fontSize: 13 }}>{item.condition}</Text>
+                <Text style={{ color: colors.danger, fontSize: 13 }}>{t(`stray.conditions.${item.condition}`)}</Text>
                 {item.description ? <Text style={{ color: colors.textDim, fontSize: 13, marginTop: spacing.xs }}>{item.description}</Text> : null}
                 <Text style={{ color: colors.textDim, fontSize: 12, marginTop: spacing.xs }}>
                   {users.find((u) => u.id === item.reporterId)?.name} · {item.status === 'open' ? t('stray.open') : t('stray.takenCareOf')}

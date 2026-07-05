@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { View, Text, ScrollView, KeyboardAvoidingView, Platform, Pressable, Alert } from 'react-native';
 import { useLocalSearchParams } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
+import { useShallow } from 'zustand/react/shallow';
 import { Screen, Card, Button, EmptyState, TextField } from '../../../src/components/ui';
 import { colors, spacing } from '../../../src/theme';
 import { t } from '../../../src/i18n';
@@ -16,8 +17,9 @@ export default function BookingDetail() {
   const user = useCurrentUser();
   const booking = useDB((s) => s.bookings.find((b) => b.id === id));
   const listing = useDB((s) => s.listings.find((l) => l.id === booking?.listingId));
-  const pets = useDB((s) => s.pets.filter((p) => booking?.petIds.includes(p.id)));
-  const messages = useDB((s) => s.messages.filter((m) => m.bookingId === id));
+  // useShallow: allocating selectors must not return a fresh reference per snapshot (zustand v5)
+  const pets = useDB(useShallow((s) => s.pets.filter((p) => booking?.petIds.includes(p.id))));
+  const messages = useDB(useShallow((s) => s.messages.filter((m) => m.bookingId === id)));
   const alreadyReviewed = useDB((s) => s.reviews.some((r) => r.bookingId === id && r.authorId === user?.id));
   const [draft, setDraft] = useState('');
   const [rating, setRating] = useState(0);
@@ -26,6 +28,11 @@ export default function BookingDetail() {
   if (!booking || !listing) return <Screen><EmptyState title={t('booking.empty')} /></Screen>;
   const isGuardian = user?.id === listing.userId;
   const isOwner = user?.id === booking.ownerId;
+
+  // repo functions throw on stale-UI races (e.g. double-tap after a transition) — never let that crash the screen
+  const safely = (action: () => void) => {
+    try { action(); } catch { Alert.alert(t('common.actionFailed')); }
+  };
 
   return (
     <Screen>
@@ -40,15 +47,15 @@ export default function BookingDetail() {
           <View style={{ gap: spacing.sm, marginTop: spacing.sm }}>
             {isGuardian && booking.status === 'requested' && (
               <>
-                <Button title={t('booking.accept')} onPress={() => setBookingStatus(booking.id, 'accepted')} />
-                <Button title={t('booking.decline')} variant="danger" onPress={() => setBookingStatus(booking.id, 'declined')} />
+                <Button title={t('booking.accept')} onPress={() => safely(() => setBookingStatus(booking.id, 'accepted'))} />
+                <Button title={t('booking.decline')} variant="danger" onPress={() => safely(() => setBookingStatus(booking.id, 'declined'))} />
               </>
             )}
             {isGuardian && booking.status === 'accepted' && (
-              <Button title={t('booking.complete')} onPress={() => setBookingStatus(booking.id, 'completed')} />
+              <Button title={t('booking.complete')} onPress={() => safely(() => setBookingStatus(booking.id, 'completed'))} />
             )}
             {isOwner && (booking.status === 'requested' || booking.status === 'accepted') && (
-              <Button title={t('booking.cancel')} variant="danger" onPress={() => setBookingStatus(booking.id, 'cancelled')} />
+              <Button title={t('booking.cancel')} variant="danger" onPress={() => safely(() => setBookingStatus(booking.id, 'cancelled'))} />
             )}
           </View>
 
@@ -70,10 +77,10 @@ export default function BookingDetail() {
               <TextField value={reviewText} onChangeText={setReviewText} placeholder={t('review.text')} multiline style={{ marginBottom: spacing.sm }} />
               <Button
                 title={t('review.submit')} disabled={rating === 0 || !reviewText.trim()}
-                onPress={() => {
+                onPress={() => safely(() => {
                   addReview({ bookingId: booking.id, authorId: user!.id, rating, text: reviewText.trim() });
                   Alert.alert(t('review.thanks'));
-                }}
+                })}
               />
             </Card>
           )}
@@ -94,7 +101,7 @@ export default function BookingDetail() {
           {(isOwner || isGuardian) && user && (
             <View style={{ flexDirection: 'row', gap: spacing.sm, marginTop: spacing.sm }}>
               <TextField value={draft} onChangeText={setDraft} placeholder={t('chat.placeholder')} style={{ flex: 1 }} />
-              <Button title={t('common.send')} disabled={!draft.trim()} onPress={() => { sendMessage(booking.id, user.id, draft); setDraft(''); }} />
+              <Button title={t('common.send')} disabled={!draft.trim()} onPress={() => safely(() => { sendMessage(booking.id, user.id, draft); setDraft(''); })} />
             </View>
           )}
         </ScrollView>

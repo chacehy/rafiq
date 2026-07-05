@@ -1,13 +1,13 @@
 import { useState } from 'react';
-import { View, Text, ScrollView, Image } from 'react-native';
+import { View, Text, ScrollView } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { Screen, Button, TextField, Field, Chip } from '../../../src/components/ui';
-import { colors, spacing, radius } from '../../../src/theme';
+import { PhotoPickerField } from '../../../src/components/PhotoPickerField';
+import { colors, spacing } from '../../../src/theme';
 import { t } from '../../../src/i18n';
 import { useDB } from '../../../src/store/db';
 import { useCurrentUser } from '../../../src/repo/users';
 import { createPet, updatePet, deletePet } from '../../../src/repo/pets';
-import { pickImage } from '../../../src/repo/images';
 import { ALL_SPECIES, type Species } from '../../../src/types';
 
 export default function PetForm() {
@@ -39,10 +39,7 @@ export default function PetForm() {
         <Text style={{ color: colors.text, fontSize: 20, fontWeight: '700', marginBottom: spacing.md }}>
           {existing ? t('common.edit') : t('pets.addPet')}
         </Text>
-        <Field label={t('pets.photo')}>
-          {photoUri ? <Image source={{ uri: photoUri }} style={{ width: 96, height: 96, borderRadius: radius.md, marginBottom: spacing.sm }} /> : null}
-          <Button title={t('pets.choosePhoto')} variant="ghost" onPress={async () => setPhotoUri(await pickImage() ?? photoUri)} />
-        </Field>
+        <PhotoPickerField label={t('pets.photo')} buttonTitle={t('pets.choosePhoto')} uri={photoUri} onChange={setPhotoUri} width={96} height={96} />
         <Field label={t('pets.name')}><TextField value={name} onChangeText={setName} /></Field>
         <Field label={t('pets.species')}>
           <View style={{ flexDirection: 'row', flexWrap: 'wrap' }}>

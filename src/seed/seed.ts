@@ -66,9 +66,9 @@ export function seedIfNeeded(): void {
   sendMessage(active.id, karim.id, 'Bonjour ! Aucun souci, j’ai l’habitude des traitements. Envoyez-moi l’ordonnance.');
 
   // strays
-  reportStray({ reporterId: yacine.id, locationText: 'Rue Didouche Mourad, Alger', condition: 'Affamé', description: 'Chaton roux très maigre près de la boulangerie.' });
-  reportStray({ reporterId: amina.id, locationText: 'Parc de Ben Aknoun', condition: 'Blessé', description: 'Chien boiteux, patte avant droite.' });
-  reportStray({ reporterId: yacine.id, locationText: 'Bab El Oued, près du marché', condition: 'En bonne santé', description: 'Chienne sociable avec ses trois chiots.' });
+  reportStray({ reporterId: yacine.id, locationText: 'Rue Didouche Mourad, Alger', condition: 'hungry', description: 'Chaton roux très maigre près de la boulangerie.' });
+  reportStray({ reporterId: amina.id, locationText: 'Parc de Ben Aknoun', condition: 'injured', description: 'Chien boiteux, patte avant droite.' });
+  reportStray({ reporterId: yacine.id, locationText: 'Bab El Oued, près du marché', condition: 'ok', description: 'Chienne sociable avec ses trois chiots.' });
 
   // adoptions
   createAdoption({ posterId: refuge.id, petName: 'Luna', species: 'chat', ageYears: 2, story: 'Recueillie en janvier, stérilisée et vaccinée. Très câline.', city: 'Alger' });

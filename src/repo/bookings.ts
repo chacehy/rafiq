@@ -15,6 +15,7 @@ export function requestBooking(input: {
   const { listings, bookings } = useDB.getState();
   const listing = listings.find((l) => l.id === input.listingId);
   if (!listing) throw new Error('listing_not_found');
+  if (listing.userId === input.ownerId) throw new Error('own_listing');
   if (input.petIds.length === 0) throw new Error('no_pets');
   if (!(input.startDate < input.endDate)) throw new Error('invalid_dates');
   if (!coversRange(listing.availability, input.startDate, input.endDate)) throw new Error('outside_availability');

@@ -9,8 +9,9 @@ import { resetAndReseed } from '../../../src/seed/seed';
 
 export default function ProfilHome() {
   const user = useCurrentUser();
-  const myAdoptions = useDB((s) => s.adoptions.filter((a) => a.posterId === user?.id));
-  const handledStrays = useDB((s) => s.strays.filter((x) => x.status === 'taken_care_of'));
+  // primitive selectors: counts stay referentially stable across snapshots (zustand v5)
+  const myAdoptionsCount = useDB((s) => s.adoptions.filter((a) => a.posterId === user?.id).length);
+  const handledStraysCount = useDB((s) => s.strays.filter((x) => x.status === 'taken_care_of').length);
   if (!user) {
     return (
       <Screen>
@@ -48,7 +49,7 @@ export default function ProfilHome() {
         {user.role === 'shelter' && (
           <Card>
             <Text style={{ color: colors.text, fontWeight: '600', marginBottom: spacing.xs }}>{t('shelter.myPosts')}</Text>
-            <Text style={{ color: colors.textDim }}>{myAdoptions.length} {t('shelter.postsCount')} · {handledStrays.length} {t('shelter.straysHandled')}</Text>
+            <Text style={{ color: colors.textDim }}>{myAdoptionsCount} {t('shelter.postsCount')} · {handledStraysCount} {t('shelter.straysHandled')}</Text>
           </Card>
         )}
         {__DEV__ && <Button title={t('dev.reset')} variant="danger" onPress={() => resetAndReseed()} />}

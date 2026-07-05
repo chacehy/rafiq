@@ -6,6 +6,7 @@ import { colors, spacing, radius } from '../../../src/theme';
 import { t } from '../../../src/i18n';
 import { useDB } from '../../../src/store/db';
 import { filterListings } from '../../../src/repo/listings';
+import { isRange } from '../../../src/repo/dates';
 import { ALL_SPECIES, type Species } from '../../../src/types';
 
 export default function Explorer() {
@@ -14,12 +15,14 @@ export default function Explorer() {
   const [city, setCity] = useState('');
   const [from, setFrom] = useState('');
   const [to, setTo] = useState('');
-  // subscribe so the list re-renders when listings/bookings change
-  useDB((s) => s.listings.length + s.bookings.length);
+  // subscribe to the arrays themselves: every mutation replaces them, so in-place
+  // edits (e.g. a price change that keeps the count identical) re-render too
+  useDB((s) => s.listings);
+  useDB((s) => s.bookings);
   const users = useDB((s) => s.users);
   const reviews = useDB((s) => s.reviews);
 
-  const datesOk = /^\d{4}-\d{2}-\d{2}$/.test(from) && /^\d{4}-\d{2}-\d{2}$/.test(to) && from < to;
+  const datesOk = isRange(from, to);
   const results = filterListings({
     species, city: city || undefined,
     start: datesOk ? from : undefined, end: datesOk ? to : undefined,

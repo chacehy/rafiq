@@ -1,12 +1,14 @@
 import { useState } from 'react';
-import { View, Text, ScrollView, Image, Switch, Pressable } from 'react-native';
+import { View, Text, ScrollView, Switch, Pressable } from 'react-native';
 import { useRouter } from 'expo-router';
-import { Screen, Button, TextField, Field, Chip, Card } from '../../../src/components/ui';
-import { colors, spacing, radius } from '../../../src/theme';
+import { Ionicons } from '@expo/vector-icons';
+import { Screen, Button, TextField, Field, Chip, Card, EmptyState } from '../../../src/components/ui';
+import { PhotoPickerField } from '../../../src/components/PhotoPickerField';
+import { colors, spacing } from '../../../src/theme';
 import { t } from '../../../src/i18n';
 import { useCurrentUser } from '../../../src/repo/users';
 import { upsertMyListing, getListingByUser } from '../../../src/repo/listings';
-import { pickImage } from '../../../src/repo/images';
+import { isRange } from '../../../src/repo/dates';
 import { ALL_SPECIES, AMENITY_KEYS, type Amenities, type DateRange, type Species } from '../../../src/types';
 
 const DEFAULT_AMENITIES: Amenities = {
@@ -17,6 +19,7 @@ export default function ListingForm() {
   const router = useRouter();
   const user = useCurrentUser();
   const existing = user ? getListingByUser(user.id) : undefined;
+  const isGuardian = user?.role === 'guardian';
 
   const [title, setTitle] = useState(existing?.title ?? '');
   const [description, setDescription] = useState(existing?.description ?? '');
@@ -43,14 +46,19 @@ export default function ListingForm() {
     router.back();
   };
 
+  if (!user || !isGuardian) {
+    return (
+      <Screen>
+        <EmptyState title={t('listing.guardianOnly')} />
+      </Screen>
+    );
+  }
+
   return (
     <Screen>
       <ScrollView contentContainerStyle={{ padding: spacing.md }}>
         <Text style={{ color: colors.text, fontSize: 20, fontWeight: '700', marginBottom: spacing.md }}>{t('listing.title')}</Text>
-        <Field label={t('listing.photo')}>
-          {photoUri ? <Image source={{ uri: photoUri }} style={{ width: '100%', height: 160, borderRadius: radius.md, marginBottom: spacing.sm }} /> : null}
-          <Button title={t('listing.choosePhoto')} variant="ghost" onPress={async () => setPhotoUri(await pickImage() ?? photoUri)} />
-        </Field>
+        <PhotoPickerField label={t('listing.photo')} buttonTitle={t('listing.choosePhoto')} uri={photoUri} onChange={setPhotoUri} />
         <Field label={t('listing.listingTitle')}><TextField value={title} onChangeText={setTitle} /></Field>
         <Field label={t('listing.description')}><TextField value={description} onChangeText={setDescription} multiline style={{ minHeight: 80 }} /></Field>
         <Field label={t('profil.city')}><TextField value={city} onChangeText={setCity} /></Field>
@@ -76,7 +84,12 @@ export default function ListingForm() {
         <Field label={t('listing.availability')}>
           {availability.map((r, i) => (
             <Pressable key={`${r.start}-${i}`} onPress={() => setAvailability((cur) => cur.filter((_, j) => j !== i))}>
-              <Card><Text style={{ color: colors.text }}>{r.start} → {r.end}  ✕</Text></Card>
+              <Card>
+                <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+                  <Text style={{ color: colors.text }}>{r.start} → {r.end}</Text>
+                  <Ionicons name="close-outline" size={16} color={colors.textDim} />
+                </View>
+              </Card>
             </Pressable>
           ))}
           <View style={{ flexDirection: 'row', gap: spacing.sm }}>
@@ -86,7 +99,7 @@ export default function ListingForm() {
           <View style={{ marginTop: spacing.sm }}>
             <Button
               title={t('listing.addRange')} variant="ghost"
-              disabled={!/^\d{4}-\d{2}-\d{2}$/.test(from) || !/^\d{4}-\d{2}-\d{2}$/.test(to) || from >= to}
+              disabled={!isRange(from, to)}
               onPress={() => { setAvailability((cur) => [...cur, { start: from, end: to }]); setFrom(''); setTo(''); }}
             />
           </View>

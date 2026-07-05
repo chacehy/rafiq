@@ -5,5 +5,7 @@ export function t(path: string): string {
     (o, k) => (o && typeof o === 'object' ? (o as Record<string, unknown>)[k] : undefined),
     fr
   );
-  return typeof v === 'string' ? v : path;
+  if (typeof v === 'string') return v;
+  if (__DEV__) console.warn(`[i18n] missing key: ${path}`);
+  return path;
 }

@@ -12,6 +12,7 @@ export const fr = {
     perNight: 'DA / nuit', comingSoon: 'Bientôt disponible',
     needAccount: 'Créez un compte pour continuer',
     goToProfile: 'Aller au profil',
+    actionFailed: 'Action impossible — réessayez',
   },
   species: { chat: 'Chat', chien: 'Chien', oiseau: 'Oiseau', autre: 'Autre' },
   roles: { owner: 'Propriétaire', guardian: 'Gardien', shelter: 'Refuge' },
@@ -37,6 +38,7 @@ export const fr = {
   },
   listing: {
     title: 'Mon annonce de garde',
+    guardianOnly: 'Cette page est réservée aux comptes gardiens',
     listingTitle: 'Titre', description: 'Description',
     acceptedSpecies: 'Animaux acceptés', price: 'Prix par nuit (DA)',
     amenities: 'Commodités', availability: 'Disponibilités',
@@ -72,6 +74,7 @@ export const fr = {
       invalid_dates: 'Dates invalides',
       outside_availability: 'Le gardien n’est pas disponible à ces dates',
       overlaps_existing: 'Ces dates sont déjà réservées',
+      own_listing: 'Vous ne pouvez pas réserver votre propre annonce',
     },
     reviews: 'Avis',
   },
@@ -92,6 +95,7 @@ export const fr = {
   },
   adoption: {
     title: 'Adoption',
+    postersOnly: 'Réservé aux propriétaires et aux refuges',
     tabAdoptions: 'À adopter', tabStrays: 'Signalements',
     post: 'Publier une annonce',
     petName: 'Nom de l’animal', story: 'Son histoire', age: 'Âge (années)',

@@ -1,15 +1,15 @@
 import { useDB } from '../store/db';
 import { newId, nowISO } from './ids';
-import type { StrayReport, StrayStatus } from '../types';
+import type { StrayCondition, StrayReport, StrayStatus } from '../types';
 
 export function reportStray(input: {
-  reporterId: string; photoUri?: string; locationText: string; condition: string; description?: string;
+  reporterId: string; photoUri?: string; locationText: string; condition: StrayCondition; description?: string;
 }): StrayReport {
   if (!input.locationText.trim()) throw new Error('missing_location');
-  if (!input.condition.trim()) throw new Error('missing_condition');
+  if (!input.condition) throw new Error('missing_condition');
   const report: StrayReport = {
     id: newId(), createdAt: nowISO(), status: 'open',
-    ...input, locationText: input.locationText.trim(), condition: input.condition.trim(),
+    ...input, locationText: input.locationText.trim(),
   };
   useDB.setState((s) => ({ strays: [...s.strays, report] }));
   return report;

@@ -1,12 +1,14 @@
 import { useState } from 'react';
 import { View, Text, ScrollView, Image, Alert } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
+import { useShallow } from 'zustand/react/shallow';
 import { Screen, Card, Button, TextField, Field, Chip, EmptyState, Stars, Avatar } from '../../../src/components/ui';
 import { colors, spacing, radius } from '../../../src/theme';
 import { t } from '../../../src/i18n';
 import { useDB } from '../../../src/store/db';
 import { useCurrentUser } from '../../../src/repo/users';
 import { requestBooking } from '../../../src/repo/bookings';
+import { isRange } from '../../../src/repo/dates';
 import { AMENITY_KEYS } from '../../../src/types';
 
 export default function ListingDetail() {
@@ -14,17 +16,18 @@ export default function ListingDetail() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const listing = useDB((s) => s.listings.find((l) => l.id === id));
   const guardian = useDB((s) => s.users.find((u) => u.id === listing?.userId));
-  const reviews = useDB((s) => s.reviews.filter((r) => r.listingId === id));
+  // useShallow: allocating selectors must not return a fresh reference per snapshot (zustand v5)
+  const reviews = useDB(useShallow((s) => s.reviews.filter((r) => r.listingId === id)));
   const users = useDB((s) => s.users);
   const user = useCurrentUser();
-  const myPets = useDB((s) => s.pets.filter((p) => p.ownerId === user?.id));
+  const myPets = useDB(useShallow((s) => s.pets.filter((p) => p.ownerId === user?.id)));
 
   const [petIds, setPetIds] = useState<string[]>([]);
   const [from, setFrom] = useState(''); const [to, setTo] = useState('');
 
   if (!listing || !guardian) return <Screen><EmptyState title={t('explorer.empty')} /></Screen>;
 
-  const nights = /^\d{4}-\d{2}-\d{2}$/.test(from) && /^\d{4}-\d{2}-\d{2}$/.test(to) && from < to
+  const nights = isRange(from, to)
     ? (new Date(to).getTime() - new Date(from).getTime()) / 86_400_000 : 0;
   const canRequest = user?.role !== 'shelter' && user?.id !== guardian.id;
 

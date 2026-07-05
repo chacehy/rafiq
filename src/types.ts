@@ -41,9 +41,11 @@ export interface Review extends BaseEntity {
 }
 
 export type StrayStatus = 'open' | 'taken_care_of';
+export type StrayCondition = 'injured' | 'hungry' | 'sick' | 'ok';
+export const ALL_STRAY_CONDITIONS: StrayCondition[] = ['injured', 'hungry', 'sick', 'ok'];
 export interface StrayReport extends BaseEntity {
   reporterId: string; photoUri?: string; locationText: string;
-  condition: string; description?: string; status: StrayStatus;
+  condition: StrayCondition; description?: string; status: StrayStatus;
 }
 
 export type AdoptionStatus = 'available' | 'adopted';

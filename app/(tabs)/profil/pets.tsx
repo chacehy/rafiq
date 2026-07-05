@@ -3,13 +3,15 @@ import { useRouter } from 'expo-router';
 import { Screen, Card, Button, EmptyState } from '../../../src/components/ui';
 import { colors, spacing, radius } from '../../../src/theme';
 import { t } from '../../../src/i18n';
+import { useShallow } from 'zustand/react/shallow';
 import { useDB } from '../../../src/store/db';
 import { useCurrentUser } from '../../../src/repo/users';
 
 export default function Pets() {
   const router = useRouter();
   const user = useCurrentUser();
-  const pets = useDB((s) => s.pets.filter((p) => p.ownerId === user?.id));
+  // useShallow: allocating selectors must not return a fresh reference per snapshot (zustand v5)
+  const pets = useDB(useShallow((s) => s.pets.filter((p) => p.ownerId === user?.id)));
 
   return (
     <Screen>
