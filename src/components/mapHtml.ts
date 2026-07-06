@@ -58,7 +58,18 @@ export function buildMapHtml(center: { latitude: number; longitude: number }, zo
 <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
 <style>
   html, body, #map { margin: 0; padding: 0; height: 100%; background: #FAF6F0; }
+  /* Marker positioning is load-bearing and must not depend on the external
+     maplibre-gl.css (a separate CDN fetch that can fail independently of the
+     script tag) — without this, markers fall back to static document flow. */
+  .maplibregl-marker { position: absolute; top: 0; left: 0; will-change: transform; }
+  .maplibregl-canvas { position: absolute; top: 0; left: 0; }
+  .maplibregl-canvas-container { position: relative; }
   .maplibregl-ctrl-attrib { font-size: 9px; opacity: 0.55; background: rgba(250,246,240,0.7) !important; }
+  /* Animate scale/translate (standalone CSS properties), never transform:
+     MapLibre positions this exact element via inline style.transform on every
+     render frame, and a CSS animation's fill-mode:both permanently wins the
+     cascade over later inline writes to the same property — animating
+     transform here would freeze every marker at its pre-position DOM spot. */
   .rafiq-pin { display: flex; flex-direction: column; align-items: center; cursor: pointer;
     animation: pop-in 0.45s cubic-bezier(0.34, 1.56, 0.64, 1) both; }
   .rafiq-pin .face { width: 46px; height: 46px; border-radius: 50%; border: 2.5px solid #FFFFFF;
@@ -73,7 +84,7 @@ export function buildMapHtml(center: { latitude: number; longitude: number }, zo
     animation: pulse 2s ease-in-out infinite; }
   .rafiq-user svg { position: relative; z-index: 1; }
   @keyframes pulse { 0%, 100% { transform: scale(0.55); opacity: 0.55; } 50% { transform: scale(1); opacity: 0.18; } }
-  @keyframes pop-in { from { transform: translateY(-14px) scale(0.3); opacity: 0; } to { transform: none; opacity: 1; } }
+  @keyframes pop-in { from { translate: 0 -14px; scale: 0.3; opacity: 0; } to { translate: 0 0; scale: 1; opacity: 1; } }
   @media (prefers-reduced-motion: reduce) { .rafiq-pin, .rafiq-user .halo { animation: none; } }
 </style></head><body><div id="map"></div>
 <script>
