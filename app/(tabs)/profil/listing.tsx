@@ -9,6 +9,8 @@ import { t } from '../../../src/i18n';
 import { useCurrentUser } from '../../../src/repo/users';
 import { upsertMyListing, getListingByUser } from '../../../src/repo/listings';
 import { isRange } from '../../../src/repo/dates';
+import * as Location from 'expo-location';
+import { ALGIERS_CENTER } from '../../../src/repo/geo';
 import { ALL_SPECIES, AMENITY_KEYS, type Amenities, type DateRange, type Species } from '../../../src/types';
 
 const DEFAULT_AMENITIES: Amenities = {
@@ -36,11 +38,20 @@ export default function ListingForm() {
 
   const valid = title.trim() && description.trim() && Number(price) > 0 && species.length > 0 && availability.length > 0;
 
-  const save = () => {
+  const save = async () => {
     if (!user) return;
+    let coords = ALGIERS_CENTER;
+    try {
+      const { status } = await Location.requestForegroundPermissionsAsync();
+      if (status === 'granted') {
+        const pos = await Location.getCurrentPositionAsync({});
+        coords = { latitude: pos.coords.latitude, longitude: pos.coords.longitude };
+      }
+    } catch { /* keep fallback */ }
     upsertMyListing(user.id, {
       title: title.trim(), description: description.trim(), photoUri,
       acceptedSpecies: species, amenities, pricePerNight: Number(price),
+      latitude: coords.latitude, longitude: coords.longitude,
       city: city.trim(), availability,
     });
     router.back();

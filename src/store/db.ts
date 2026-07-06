@@ -14,15 +14,21 @@ export interface DBState {
 }
 
 export const initialDBState: DBState = {
-  schemaVersion: 1, seeded: false, currentUserId: null,
+  schemaVersion: 2, seeded: false, currentUserId: null,
   users: [], pets: [], listings: [], bookings: [],
   messages: [], reviews: [], strays: [], adoptions: [],
 };
 
+export function migrateDB(persisted: unknown, version: number): DBState {
+  if (version < 2) return initialDBState; // pre-coordinates data: clean reseed
+  return persisted as DBState;
+}
+
 export const useDB = create<DBState>()(
   persist(() => initialDBState, {
     name: 'rafiq-db',
-    version: 1,
+    version: 2,
+    migrate: migrateDB,
     storage: createJSONStorage(() => AsyncStorage),
   })
 );

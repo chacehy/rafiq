@@ -4,7 +4,8 @@ import { upsertMyListing, getListingByUser, filterListings } from '../listings';
 
 const baseInput = {
   title: 'Garde à Hydra', description: 'Grand appartement calme',
-  acceptedSpecies: ['chat' as const], pricePerNight: 1500, city: 'Alger',
+  acceptedSpecies: ['chat' as const], pricePerNight: 1500,
+  latitude: 36.7538, longitude: 3.0588, city: 'Alger',
   amenities: { foodProvided: true, fencedYard: false, otherAnimals: false, hasKids: false, medsExperience: true },
   availability: [{ start: '2026-07-01', end: '2026-08-31' }],
 };

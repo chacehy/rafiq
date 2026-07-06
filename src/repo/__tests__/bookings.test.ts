@@ -9,7 +9,8 @@ function setup() {
   const guardian = createUser({ name: 'Karim', role: 'guardian', city: 'Alger' });
   const pet = createPet({ ownerId: owner.id, name: 'Minou', species: 'chat' });
   const listing = upsertMyListing(guardian.id, {
-    title: 'Garde', description: 'desc', acceptedSpecies: ['chat'], pricePerNight: 1500, city: 'Alger',
+    title: 'Garde', description: 'desc', acceptedSpecies: ['chat'], pricePerNight: 1500,
+    latitude: 36.7538, longitude: 3.0588, city: 'Alger',
     amenities: { foodProvided: false, fencedYard: false, otherAnimals: false, hasKids: false, medsExperience: false },
     availability: [{ start: '2026-07-01', end: '2026-08-31' }],
   });

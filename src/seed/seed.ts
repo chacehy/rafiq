@@ -37,22 +37,26 @@ export function seedIfNeeded(): void {
   const lKarim = upsertMyListing(karim.id, {
     title: 'Garde attentive à Hydra', description: 'Appartement calme, expérience avec les traitements médicaux.',
     acceptedSpecies: ['chat', 'chien'], amenities: AM({ foodProvided: true, medsExperience: true }),
-    pricePerNight: 1800, city: 'Alger', availability: [{ start: '2026-07-01', end: '2026-09-30' }],
+    pricePerNight: 1800, latitude: 36.7439, longitude: 3.0290,
+    city: 'Alger', availability: [{ start: '2026-07-01', end: '2026-09-30' }],
   });
   upsertMyListing(sara.id, {
     title: 'Maison avec jardin à Oran', description: 'Grand jardin clôturé, idéal pour chiens actifs.',
     acceptedSpecies: ['chien'], amenities: AM({ fencedYard: true, otherAnimals: true }),
-    pricePerNight: 1500, city: 'Oran', availability: [{ start: '2026-07-01', end: '2026-08-31' }],
+    pricePerNight: 1500, latitude: 35.6971, longitude: -0.6308,
+    city: 'Oran', availability: [{ start: '2026-07-01', end: '2026-08-31' }],
   });
   upsertMyListing(nadia.id, {
     title: 'Pension féline à Bab Ezzouar', description: 'Espace dédié aux chats uniquement, calme et propre.',
     acceptedSpecies: ['chat'], amenities: AM({ foodProvided: true }),
-    pricePerNight: 1200, city: 'Alger', availability: [{ start: '2026-07-15', end: '2026-12-31' }],
+    pricePerNight: 1200, latitude: 36.7221, longitude: 3.1875,
+    city: 'Alger', availability: [{ start: '2026-07-15', end: '2026-12-31' }],
   });
   upsertMyListing(mehdi.id, {
     title: 'Garde familiale à Constantine', description: 'Famille avec enfants, beaucoup d’attention et de jeux.',
     acceptedSpecies: ['chat', 'chien', 'oiseau'], amenities: AM({ hasKids: true }),
-    pricePerNight: 1000, city: 'Constantine', availability: [{ start: '2026-07-01', end: '2026-10-31' }],
+    pricePerNight: 1000, latitude: 36.3650, longitude: 6.6147,
+    city: 'Constantine', availability: [{ start: '2026-07-01', end: '2026-10-31' }],
   });
 
   // one completed booking with a review, one active conversation

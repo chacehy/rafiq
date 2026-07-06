@@ -24,6 +24,7 @@ export interface DateRange { start: string; end: string; }
 export interface GuardianListing extends BaseEntity {
   userId: string; title: string; description: string; photoUri?: string;
   acceptedSpecies: Species[]; amenities: Amenities; pricePerNight: number;
+  latitude: number; longitude: number;
   city: string; availability: DateRange[];
 }
 

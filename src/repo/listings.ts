@@ -6,6 +6,7 @@ import type { Amenities, DateRange, GuardianListing, Species } from '../types';
 export interface ListingInput {
   title: string; description: string; photoUri?: string;
   acceptedSpecies: Species[]; amenities: Amenities; pricePerNight: number;
+  latitude: number; longitude: number;
   city: string; availability: DateRange[];
 }
 
