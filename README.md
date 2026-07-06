@@ -1,56 +1,50 @@
-# Welcome to your Expo app 👋
+# Rafiq
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+A pet-care app for Algeria — find a guardian to watch your pet, report a stray, or browse animals waiting for adoption. Built with Expo, mobile-only (Android/iOS), French UI.
+
+See `Rafiq_Vision_and_Build_Plan.md` for the long-term vision, and `docs/superpowers/specs/` / `docs/superpowers/plans/` for the design specs and implementation plans behind each feature slice.
+
+## Features
+
+- **Explorer** — a free-roam map (MapLibre, custom pastel style) centered on your location, with guardian listings as pins. Tap a pin for a preview card, then view full details and request a booking.
+- **Adoption** — browse adoption listings and stray reports; owners and shelters can post.
+- **Signaler** — report a stray in one screen: photo, location, condition.
+- **Réservations** — bookings in both directions, per-booking chat, post-stay reviews.
+- **Profil** — local account switching (no passwords), pets, guardian listing management.
+
+All data is stored on-device (Zustand + AsyncStorage) — there is no backend yet.
+
+## Stack
+
+- Expo SDK 57 (managed workflow), Expo Router, TypeScript
+- Zustand v5 with AsyncStorage persistence, behind a repository layer (`src/repo/`)
+- MapLibre GL JS running inside a WebView (`src/components/RafiqMap.tsx`) — no API key, no billing account
+- expo-location for geolocation, react-native-reanimated for motion
+- jest-expo for tests
+
+**Mobile-only.** The app does not run in a browser — use an Android emulator/device or iOS simulator/device.
 
 ## Get started
 
-1. Install dependencies
-
-   ```bash
-   npm install
-   ```
-
-2. Start the app
-
-   ```bash
-   npx expo start
-   ```
-
-In the output, you'll find options to open the app in a
-
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
-
-You can start developing by editing the files inside the **app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
-
-## Get a fresh project
-
-When you're ready, run:
-
 ```bash
-npm run reset-project
+npm install
+npx expo start
 ```
 
-This command will move the starter code to the **app-example** directory and create a blank **app** directory where you can start developing.
+Scan the QR code with **Expo Go** (Android or iOS) or press `a` / `i` to launch an emulator/simulator. No dev-client build is required — every native module used here (WebView, location, image picker, etc.) is included in Expo Go.
 
-### Other setup steps
+## Testing
 
-- To set up ESLint for linting, run `npx expo lint`, or follow our guide on ["Using ESLint and Prettier"](https://docs.expo.dev/guides/using-eslint/)
-- If you'd like to set up unit testing, follow our guide on ["Unit Testing with Jest"](https://docs.expo.dev/develop/unit-testing/)
-- Learn more about the TypeScript setup in this template in our guide on ["Using TypeScript"](https://docs.expo.dev/guides/typescript/)
+```bash
+npm test        # jest
+npx tsc --noEmit # typecheck
+```
 
-## Learn more
+## Project structure
 
-To learn more about developing your project with Expo, look at the following resources:
-
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
-
-## Join the community
-
-Join our community of developers creating universal apps.
-
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+- `app/` — screens and navigation (Expo Router, file-based)
+- `src/repo/` — all data mutations go through here; screens never touch the store directly
+- `src/store/` — the Zustand store and persistence
+- `src/components/` — shared UI, including the map component
+- `src/i18n/` — French strings (`fr.ts`), accessed via `t()`
+- `src/seed/` — demo data seeded on first launch, resettable from Profil in dev
