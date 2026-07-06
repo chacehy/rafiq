@@ -3,7 +3,7 @@ import { newId, nowISO } from './ids';
 import type { Role, User } from '../types';
 import { t } from '../i18n';
 
-const AVATAR_COLORS = ['#D4A373', '#8C9E7E', '#7E8C9E', '#9E7E8C', '#B08968'];
+const AVATAR_COLORS = ['#F0A47E', '#A8C3B1', '#A9BCD4', '#D4A9C0', '#E3C08D'];
 
 export function createUser(input: { name: string; role: Role; city: string; bio?: string }): User {
   const user: User = {

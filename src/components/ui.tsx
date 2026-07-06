@@ -29,7 +29,7 @@ export function Button({
         (pressed || disabled) && { opacity: 0.6 },
       ]}
     >
-      <Text style={[styles.btnText, variant === 'primary' && { color: '#000' }]}>{title}</Text>
+      <Text style={styles.btnText}>{title}</Text>
     </Pressable>
   );
 }
@@ -74,7 +74,7 @@ export function EmptyState({ title, subtitle, action }: { title: string; subtitl
 export function Avatar({ name, color, size = 40 }: { name: string; color: string; size?: number }) {
   return (
     <View style={{ width: size, height: size, borderRadius: size / 2, backgroundColor: color, alignItems: 'center', justifyContent: 'center' }}>
-      <Text style={{ color: '#000', fontWeight: '700', fontSize: size / 2.5 }}>{name.slice(0, 1).toUpperCase()}</Text>
+      <Text style={{ color: '#FFFFFF', fontWeight: '700', fontSize: size / 2.5 }}>{name.slice(0, 1).toUpperCase()}</Text>
     </View>
   );
 }
