@@ -1,11 +1,21 @@
 import { Tabs } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import type { ColorValue } from 'react-native';
+import Animated, { useAnimatedStyle, withSpring, useReducedMotion } from 'react-native-reanimated';
 import { colors } from '../../src/theme';
 import { t } from '../../src/i18n';
 
+function TabIcon({ name, color, size, focused }: { name: keyof typeof Ionicons.glyphMap; color: string; size: number; focused: boolean }) {
+  const reduced = useReducedMotion();
+  const style = useAnimatedStyle(() => ({
+    transform: [{ scale: reduced ? 1 : withSpring(focused ? 1.12 : 1, { damping: 12, stiffness: 300 }) }],
+  }));
+  return <Animated.View style={style}><Ionicons name={name} color={color} size={size} /></Animated.View>;
+}
+
 const icon = (name: keyof typeof Ionicons.glyphMap) =>
-  ({ color, size }: { color: ColorValue; size: number }) => <Ionicons name={name} color={color as string} size={size} />;
+  ({ color, size, focused }: { color: ColorValue; size: number; focused: boolean }) =>
+    <TabIcon name={name} color={color as string} size={size} focused={focused} />;
 
 export default function TabsLayout() {
   return (

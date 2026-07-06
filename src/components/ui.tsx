@@ -5,6 +5,7 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { colors, spacing, radius } from '../theme';
+import { SpringPressable } from './SpringPressable';
 
 export function Screen({ children, style }: { children: React.ReactNode; style?: StyleProp<ViewStyle> }) {
   return <SafeAreaView style={[styles.screen, style]} edges={['top']}>{children}</SafeAreaView>;
@@ -18,19 +19,19 @@ export function Button({
   title, onPress, variant = 'primary', disabled,
 }: { title: string; onPress: () => void; variant?: 'primary' | 'ghost' | 'danger'; disabled?: boolean }) {
   return (
-    <Pressable
+    <SpringPressable
       onPress={onPress}
       disabled={disabled}
-      style={({ pressed }) => [
+      style={[
         styles.btn,
         variant === 'primary' && { backgroundColor: colors.accent },
         variant === 'ghost' && { backgroundColor: colors.surfaceHigh, borderWidth: 1, borderColor: colors.border },
         variant === 'danger' && { backgroundColor: colors.danger },
-        (pressed || disabled) && { opacity: 0.6 },
+        disabled && { opacity: 0.5 },
       ]}
     >
       <Text style={styles.btnText}>{title}</Text>
-    </Pressable>
+    </SpringPressable>
   );
 }
 
@@ -55,15 +56,16 @@ export function Field({ label, children }: { label: string; children: React.Reac
 
 export function Chip({ label, selected, onPress }: { label: string; selected?: boolean; onPress?: () => void }) {
   return (
-    <Pressable onPress={onPress} style={[styles.chip, selected && { backgroundColor: colors.accentDim, borderColor: colors.accent }]}>
+    <SpringPressable onPress={onPress} style={[styles.chip, selected && { backgroundColor: colors.accentDim, borderColor: colors.accent }]}>
       <Text style={{ color: selected ? colors.text : colors.textDim, fontSize: 13 }}>{label}</Text>
-    </Pressable>
+    </SpringPressable>
   );
 }
 
 export function EmptyState({ title, subtitle, action }: { title: string; subtitle?: string; action?: React.ReactNode }) {
   return (
     <View style={styles.empty}>
+      <Ionicons name="paw-outline" size={44} color={colors.border} style={{ marginBottom: spacing.md }} />
       <Text style={styles.emptyTitle}>{title}</Text>
       {subtitle ? <Text style={styles.emptySub}>{subtitle}</Text> : null}
       {action ? <View style={{ marginTop: spacing.md }}>{action}</View> : null}
@@ -99,7 +101,7 @@ export function Stars({ rating }: { rating: number }) {
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.bg },
   card: { backgroundColor: colors.surface, borderRadius: radius.lg, borderWidth: 1, borderColor: colors.border, padding: spacing.md, marginBottom: spacing.sm },
-  btn: { paddingVertical: 12, paddingHorizontal: spacing.lg, borderRadius: radius.md, alignItems: 'center' },
+  btn: { paddingVertical: 12, paddingHorizontal: spacing.lg, borderRadius: 999, alignItems: 'center' },
   btnText: { color: colors.text, fontWeight: '600', fontSize: 15 },
   input: { backgroundColor: colors.surfaceHigh, color: colors.text, borderRadius: radius.sm, borderWidth: 1, borderColor: colors.border, paddingHorizontal: spacing.md, paddingVertical: 10, fontSize: 15 },
   fieldLabel: { color: colors.textDim, fontSize: 13, marginBottom: spacing.xs },
