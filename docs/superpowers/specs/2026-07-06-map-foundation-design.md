@@ -1,39 +1,33 @@
 # Rafiq — Map Foundation (Spec A) — Design Spec
 
-**Date:** 2026-07-06 (revised same day: expo-maps doc facts, "warm den at night" visual direction)
-**Scope:** Retrofit guardian discovery (Explorer) from a filtered list into a free-roam, VTC-style map (Yassir/Uber pattern): the user's live location, guardian listings as pins, tap-to-preview. Establishes the reusable map component and platform pivot that the vet network (Spec B, follow-on) will build on top of. Also carries an app-wide "friendly, playful, cute" visual pass (§6) requested alongside this work.
+**Date:** 2026-07-06 (rev 3: theme pivot to warm pastel light "Mediterranean morning"; map engine pivot to MapLibre-in-WebView after Google's billing prepayment proved unacceptable)
+**Scope:** Retrofit guardian discovery (Explorer) from a filtered list into a free-roam, VTC-style map (Yassir/Uber pattern): the user's live location, guardian listings as pins, tap-to-preview. Establishes the reusable map component and platform pivot that the vet network (Spec B, follow-on) will build on top of. Carries the app-wide visual pivot to a friendly/playful/cute light theme (§6).
 
-**Supersedes:** the original MVP design spec's "Out of scope: maps SDK (location is text + stored coordinates)" line — that decision is reversed here, deliberately, per user direction.
+**Supersedes:** (a) the original MVP spec's "no maps SDK" line, and (b) the original **dark OLED direction entirely** — the user reconsidered; black read ominous against the app's hopeful, cute soul. Light is now the only theme.
 
 ---
 
 ## 1. Goal
 
-Explorer becomes a full-screen native map, centered on the user's current location, with every guardian listing rendered as a pin. Free pan/zoom. Tapping a pin surfaces a compact preview card (photo, name, price, distance) that opens into the existing listing-detail screen unchanged.
+Explorer becomes a full-screen map, centered on the user's current location, with every guardian listing rendered as a pin. Free pan/zoom. Tapping a pin surfaces a compact preview card (photo, name, price, distance) that opens the existing listing-detail screen unchanged.
 
-**In scope:** Explorer map retrofit, geolocation, one reusable map component, the platform pivot to mobile-only, the app-wide cuteness pass (§6).
-**Out of scope (this spec):** vet accounts/clinics/booking (Spec B — sequenced right after this one, reuses the map component built here), strays/adoption maps (the component generalizes to them later if asked), marker clustering (seed-scale data doesn't need it), real-time tracking of *other* parties (guardian pins are static listing coordinates, not live positions).
+**In scope:** Explorer map retrofit, geolocation, one reusable map component, mobile-only pivot, the app-wide theme pivot (§6).
+**Out of scope:** vet accounts/clinics/booking (Spec B, reuses this map component), strays/adoption maps, marker clustering (seed-scale data), live tracking of other parties (guardian pins are static listing coordinates).
 
 ## 2. Platform pivot: mobile-only
 
-This project was built and verified via `expo start --web` up to this point. That stops here, project-wide:
-
 - `app.json` — restrict `expo.platforms` to `["ios", "android"]`.
 - `package.json` — remove `react-native-web`, `react-dom`, and the `web` script.
-- Verification moves from the web-bundle curl check to an Android emulator (see §8).
+- Verification moves to an Android emulator (§8).
 
-## 3. Stack additions & prerequisites
+## 3. Map stack: MapLibre GL in a WebView
 
-- **`expo-maps`** — native map (`GoogleMaps` on Android, `AppleMaps` on iOS). Alpha package; **not available in Expo Go** — requires a custom dev client.
-- **`expo-location`** — foreground permission + current position. No background tracking.
-- **Dev client** built locally via `npx expo run:android` against the Android SDK already installed on this machine (`%LOCALAPPDATA%\Android\Sdk`; `ANDROID_HOME` gets set during implementation).
+**Decision:** the map renders inside a `react-native-webview` running **MapLibre GL JS** (Leaflet's modern vector-tile sibling) with free, keyless vector tiles (e.g. OpenFreeMap). Chosen over expo-maps because Google Maps Platform requires a billing account with a prepayment — rejected — and over raster Leaflet because vector tiles take a **custom style JSON**, giving exact palette control so the map matches the app instead of looking stock.
 
-**Confirmed against the pinned v57 docs (https://docs.expo.dev/versions/v57.0.0/sdk/maps/):**
-- Android **requires a Google Maps API key**: a Google Cloud project with *Maps SDK for Android* enabled, key placed in `app.json` under `android.config.googleMaps.apiKey`. **User-side prerequisite** — the user creates the Cloud project/key (native SDK usage is free; Google requires a billing account on the project). Implementation blocks on this key existing.
-- **Custom marker icons are supported** on Android (`icon` prop, custom image) — the marker designs in §5 are feasible. Exact image-ref mechanics are a planning-time detail.
-- **Custom dark styling is supported**: `colorScheme: DARK` plus `properties.mapStyleOptions.json` (full Google map-style JSON) on Android; `colorScheme` on iOS.
-
-iOS is not built or tested in this spec (no Mac / Apple Developer account). Code is written against expo-maps' cross-platform surface where practical, but only the Android path is verified, and the marker/styling APIs differ per platform (AppleMaps uses annotations/`systemImage`) — iOS marker parity is explicitly deferred.
+- **No API key, no billing, no dev client** — `react-native-webview` and `expo-location` are both Expo Go-compatible, so the whole feature runs via `npx expo start` + Expo Go on the emulator. The Android SDK on this machine is used for the emulator only; `ANDROID_HOME` gets set during implementation.
+- **`expo-location`** — foreground permission + current position; no background tracking.
+- **Upgrade path (explicit promise):** all map rendering hides behind one component, `RafiqMap`, with an engine-agnostic interface — screens pass `{ center, userLocation, pins: [{ id, latitude, longitude, photoUri, priceLabel }], onPinPress }` and never know what renders inside. Swapping the internals to expo-maps later (if native gesture feel is ever worth the Google billing setup) touches exactly one component; screens, repos, data model, seed, filters, and distance logic are untouched by design.
+- **Bridge:** pin taps post messages from the WebView to React Native; all interactive chrome (preview card, filters) is native RN. The WebView is a pure map canvas. Required tile attribution renders as a small dim line inside the canvas.
 
 ## 4. Data model & migration
 
@@ -48,28 +42,42 @@ export interface GuardianListing extends BaseEntity {
 ```
 
 - Seed data gets real coordinates per seeded neighborhood (Hydra, Bab Ezzouar, Oran, Constantine). `city` stays as a display string.
-- **Persist migration:** the store's persist `version` bumps 1 → 2 with a `migrate` that resets to `initialDBState` (old persisted listings lack coordinates; at demo stage a clean reseed is the honest move, and `seedIfNeeded` re-runs automatically). This finally adds the migration hook the code review flagged.
+- **Persist migration:** persist `version` bumps 1 → 2 with a `migrate` that resets to `initialDBState` (old persisted listings lack coordinates; at demo stage a clean reseed is honest, and `seedIfNeeded` re-runs automatically). This adds the migration hook the earlier code review flagged as missing.
 
 ## 5. Explorer screen (map-primary)
 
-- Full-screen `expo-maps` view as the screen root, replacing the `FlatList`.
-- **Map styling:** `colorScheme: DARK` + a custom style JSON derived from the app palette — near-black geometry (`#0A0A0A`), roads `#1F1F1F`, labels `#8A8A8A`, most POI markers hidden so listing pins are the only stars. The map must read as *this app's* map, not Google's generic dark theme.
-- **On mount:** request foreground location permission (`expo-location`). Granted → center on user, show the "you are here" marker. Denied/unavailable → silent fallback to a fixed Algiers center. No error dialogs.
-- **"You are here" marker (signature element):** not a blue dot — an accent-sand `paw-outline` glyph inside a softly pulsing blush halo. *Your paw on the map.*
-- **Listing pins:** circular guardian-photo markers ringed with a 2px warm-sand border, small price pill beneath ("1 800 DA"). On first load, pins drop in with a small staggered spring bounce.
-- **Filters:** species chips float in a row pinned over the top of the map (existing `Chip` component on a hairline surface). The date-range filter collapses into a single pill button that expands the two date fields. The manual city-text filter is dropped — geolocation replaces "search by city."
-- **Pin tap → preview card:** springs up from the bottom edge — photo, guardian name, price/night, distance ("2,3 km"), and a "Voir les détails" button pushing to the existing `explorer/[id].tsx` (unchanged). Card radius 24px.
-- Map is fully free — pan/zoom never constrained to the filtered results.
+- Full-screen `RafiqMap` as the screen root, replacing the `FlatList`.
+- **Map styling:** custom MapLibre style JSON derived from the app palette (§6) — warm milk ground, pale sand roads, sea-glass water, dimmed espresso labels, POI clutter hidden so listing pins are the only stars. The map must read as *Rafiq's* map, not a stock web map.
+- **On mount:** request foreground location permission. Granted → center on user, show the "you are here" marker. Denied/unavailable → silent fallback to a fixed Algiers center. No error dialogs.
+- **"You are here" marker (signature element):** an apricot `paw-outline` glyph inside a softly pulsing blush halo (CSS keyframe animation — trivially supported in this stack). *Your paw on the map.*
+- **Listing pins:** circular guardian-photo markers (HTML/CSS) with a 2px white ring and soft blush shadow, small price pill beneath ("1 800 DA"). Pins drop in with a small staggered bounce on first load.
+- **Filters:** species chips float in a row over the top of the map; the date-range filter collapses into a single pill that expands the two date fields. The manual city-text filter is dropped — geolocation replaces "search by city."
+- **Pin tap → preview card:** native RN card springs up from the bottom — photo, guardian name, price/night, distance ("2,3 km"), "Voir les détails" button pushing to the existing `explorer/[id].tsx` (unchanged). Card radius 24.
+- Map is fully free — pan/zoom never constrained to filtered results.
 
-## 6. Visual direction evolution: "warm den at night"
+## 6. Visual direction pivot: "Mediterranean morning"
 
-App-wide pass, requested alongside the map. The OLED-black identity **stays**; cuteness comes from shape, motion, and language — not brightness:
+Full app-wide theme replacement — dark OLED is dropped. Whitewashed-Algiers warmth: pastel, hopeful, cute — but *of somewhere*, not the generic cream-and-terracotta template.
 
-- **Shape:** `Button` goes fully pill (`borderRadius: 999`); preview/feature cards may use a new `radius.xl = 24`. Existing 20px cards stay.
-- **Motion:** one shared springy pressable (Reanimated, already installed): press → scale 0.96, spring back. Applied to `Button` and `Chip`. Tab icons get a tiny scale bounce on select. Reduced-motion setting respected (springs collapse to instant).
-- **Paw motif:** Ionicons `paw-outline` only (no-emoji rule stands). Big dim paw in every `EmptyState`; paw as the map's user marker; nothing else — the motif stays scarce so it stays charming.
-- **Color:** exactly one new token — `blush: '#C98A7D'` for affection moments (paw halo, favorites later). No other palette changes.
-- **Microcopy:** warm the French across `fr.ts` — e.g. booking sent → "Demande envoyée ! Croisons les pattes." ; empty pets → "Personne à câliner pour l'instant" ; keep it Algeria-local, never translated boilerplate. A single copy-editing pass over the existing dictionary, not a rewrite.
+**New token palette (`src/theme.ts`):**
+
+| Token | Value | Role |
+|---|---|---|
+| `bg` | `#FAF6F0` | warm milk ground |
+| `surface` | `#FFFFFF` | cards |
+| `surfaceHigh` | `#F3ECE2` | inputs, wells |
+| `border` | `#EBE2D6` | sand hairlines |
+| `text` | `#3E332C` | espresso (never pure black) |
+| `textDim` | `#9C8F83` | latte |
+| `accent` | `#F0A47E` | apricot — primary actions |
+| `accentDim` | `#F6D9C7` | pale apricot — selected chips |
+| `blush` | `#F3C1B6` | affection: paw halo, favorites |
+| `danger` | `#D97E6A` | soft clay |
+| `success` | `#7FA98D` | sea-glass |
+
+**What carries over unchanged from the cuteness direction:** hairline borders (now sand-on-milk), generous radii (cards 20, feature/preview cards 24 via new `radius.xl`), pill buttons (`borderRadius: 999`), springy pressables (press → scale 0.96, spring back; Reanimated; reduced-motion respected), the scarce paw motif (Ionicons `paw-outline` in empty states + the map user-marker, nowhere else), no emoji ever, affectionate Algerian-French microcopy pass over `fr.ts` ("Demande envoyée ! Croisons les pattes.", "Personne à câliner pour l'instant").
+
+**Mechanical notes:** button-primary text becomes espresso on apricot (was black on sand); `app.json` `userInterfaceStyle` → `light`, splash/adaptive-icon backgrounds → milk; audit for hardcoded `#000`/`'#fff'` literals outside the token file (Avatar text, Button text) and re-point them at tokens. No shadow rule relaxes slightly: soft, very-low-alpha blush shadows are permitted on floating map elements only (pins, preview card) where hairlines alone can't separate content from a busy map beneath.
 
 ## 7. Distance calculation
 
@@ -84,20 +92,20 @@ Shown on the preview card as `"2,3 km"` (French decimal comma), one decimal.
 ## 8. Testing / verification
 
 - **Unit (Jest, unchanged runner):** `distanceKm` table test against known coordinate pairs; migration test (v1 persisted shape → v2 resets and reseeds).
-- **Device verification (new):** `npx expo run:android` builds the dev client on a local emulator, which I drive directly (launch, screenshot, tap) to confirm: map renders with the custom dark style, permission prompt appears, pins sit at correct positions, preview card → detail handoff works, springs animate. Replaces the web-bundle curl check permanently.
+- **Device verification:** Android emulator running **Expo Go** (no dev-client build needed), driven directly (launch, screenshot, tap): map renders with the custom pastel style, permission prompt appears, pins sit at correct coordinates, preview card → detail handoff works, springs animate. Replaces the web-bundle curl check permanently.
 - `tsc --noEmit` as before.
 
 ## 9. Error handling & edge cases
 
 - Location permission denied → silent Algiers-center fallback.
-- Emulator without a mocked location → same fallback; expected during verification, not a bug.
-- No listings in the visible bounds → no pins, no overlay; the user pans freely ("free to explore").
-- Listing with missing/invalid coordinates (defensive) → excluded from map rendering, never a crash.
-- Missing Google Maps API key at build time → implementation halts at the prerequisite step with clear instructions; the app is not built keyless.
+- Emulator without a mocked location → same fallback; expected during verification.
+- Offline / tile fetch failure → the WebView shows the milk background; pins still render at their coordinates (they're DOM, not tiles); no crash, no error dialog.
+- No listings in visible bounds → no pins, no overlay; user pans freely.
+- Listing with missing/invalid coordinates (defensive) → excluded from rendering, never a crash.
 
 ## 10. Known simplifications (deliberate)
 
-- No marker clustering (seed-scale data; expo-maps alpha has no documented clustering primitive).
-- No live guardian tracking — pins are static listing coordinates.
-- iOS untested and marker parity deferred (platform APIs differ; Android is the verified target).
-- expo-maps is alpha — breaking changes between SDK releases are a accepted risk, contained inside the one reusable map component so churn stays local.
+- WebView gesture feel is very good but not native-GPU silky — the accepted trade for zero billing/keys/dev-client; the `RafiqMap` interface keeps the expo-maps upgrade a contained one-component swap.
+- No marker clustering; no live guardian tracking.
+- iOS untested (Android emulator is the verified target); the WebView stack is inherently cross-platform, so risk is low.
+- Single light theme only; the token system leaves a night mode re-addable as its own future task.
