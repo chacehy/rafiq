@@ -13,6 +13,7 @@
       "icon": "./assets/expo.icon"
     },
     "android": {
+      "package": "com.rafiq.app",
       "adaptiveIcon": {
         "backgroundColor": "#FAF6F0",
         "foregroundImage": "./assets/images/android-icon-foreground.png",
